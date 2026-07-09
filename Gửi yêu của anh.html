@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đ & A — Her Special Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600;1,700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,500&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night-deep:#150B26; --night-mid:#241243; --night-glow:#3B1E63;
+    --blue-glow:#2A2A6B;
+    --text-light:#F6EEFF; --text-soft:#B9A8D4; --text-faint:#8676A3;
+    --gold:#F0DDB0; --rose:#E8A0C4; --pink-cta:#D6577E;
+    --glass:rgba(255,255,255,0.055); --glass-border:rgba(255,255,255,0.14);
+    --shadow-glow: 0 0 40px rgba(232,160,196,0.15);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{ height:100%; }
+  body{
+    font-family:'Be Vietnam Pro', sans-serif; color:var(--text-light); overflow:hidden;
+    background:
+      radial-gradient(ellipse at 20% 0%, var(--blue-glow) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 15%, #4a2a6e 0%, transparent 40%),
+      radial-gradient(ellipse at 50% 100%, var(--night-glow) 0%, transparent 55%),
+      linear-gradient(180deg, var(--night-deep) 0%, #0F0819 100%);
+  }
+  h1,h2,h3{ font-family:'Playfair Display', serif; font-weight:600; }
+  .italic{ font-style:italic; }
+
+  #stars{ position:fixed; inset:0; z-index:0; }
+  #hearts{ position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+  #hearts span{ position:absolute; bottom:-10%; opacity:0; color:var(--rose); animation:rise linear infinite; }
+  @keyframes rise{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.5; }
+    90%{ opacity:.4; }
+    100%{ transform:translateY(-115vh) translateX(var(--dx,20px)) rotate(20deg); opacity:0; }
+  }
+
+  .stage{ position:relative; height:100vh; z-index:2; }
+  .scene{
+    position:absolute; inset:0; opacity:0; transform:scale(.97); pointer-events:none;
+    transition:opacity .7s ease, transform .7s ease; overflow-y:auto;
+  }
+  .scene.active{ opacity:1; transform:scale(1); pointer-events:auto; }
+  .scene-inner{
+    min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:32px 24px; position:relative; box-sizing:border-box;
+  }
+
+  .eyebrow{
+    display:flex; align-items:center; gap:10px; justify-content:center;
+    font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--rose); font-weight:500; margin-bottom:20px;
+  }
+  .eyebrow .dia{ font-size:9px; opacity:.8; }
+  .scene h1{ font-size:clamp(30px,6.4vw,54px); line-height:1.18; max-width:640px; color:var(--text-light); }
+  .scene .desc{ margin-top:16px; color:var(--text-soft); font-size:14.5px; max-width:400px; line-height:1.75; }
+
+  .pill-btn{
+    margin-top:38px; display:inline-flex; align-items:center; gap:8px;
+    background:var(--glass); border:1px solid var(--glass-border); color:var(--text-light);
+    padding:13px 30px; border-radius:40px; font-size:12.5px; letter-spacing:1.5px; text-transform:uppercase;
+    font-weight:600; cursor:pointer; backdrop-filter:blur(6px); transition:.3s ease; font-family:'Be Vietnam Pro',sans-serif;
+  }
+  .pill-btn:hover{ background:rgba(255,255,255,.1); box-shadow:var(--shadow-glow); transform:translateY(-2px); }
+  .pill-btn:disabled{ opacity:.35; cursor:not-allowed; transform:none; box-shadow:none; }
+  .pill-btn.solid{ background:var(--pink-cta); border-color:var(--pink-cta); }
+  .pill-btn.solid:hover{ background:#c14570; }
+
+  /* ---------- Countdown ---------- */
+  .cd-wrap{ display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-top:36px; }
+  .cd-box{
+    width:92px; padding:20px 8px; border-radius:16px; background:var(--glass); border:1px solid var(--glass-border);
+    backdrop-filter:blur(8px);
+  }
+  .cd-box .num{
+    font-family:'Playfair Display', serif; font-weight:700; font-size:34px; color:var(--gold);
+    text-shadow:0 0 18px rgba(240,221,176,.5);
+  }
+  .cd-box .label{ margin-top:6px; font-size:9.5px; letter-spacing:2px; text-transform:uppercase; color:var(--text-faint); font-weight:600; }
+  .cd-hint{ margin-top:30px; font-size:12px; letter-spacing:1px; color:var(--text-faint); }
+
+  /* ---------- Gift ---------- */
+  .gift-icon{ width:120px; cursor:pointer; filter:drop-shadow(0 0 24px rgba(240,221,176,.35)); transition:transform .25s ease; }
+  .gift-icon:hover{ transform:scale(1.06) rotate(-2deg); }
+  .gift-icon.opened{ animation:giftpop .5s ease; }
+  @keyframes giftpop{ 0%{transform:scale(1);} 45%{transform:scale(1.2);} 100%{transform:scale(1);} }
+
+  /* ---------- Hero / polaroid title ---------- */
+  #scene-hero{ position:relative; }
+  .polaroid{
+    position:absolute; width:230px; padding:18px 18px 44px; background:#fff; border-radius:8px;
+    box-shadow:0 26px 46px -14px rgba(0,0,0,.6); opacity:.96;
+  }
+  .polaroid .ph{ width:100%; aspect-ratio:1/1; border-radius:3px; background:linear-gradient(135deg,#E8A0C4,#8676A3); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .polaroid .ph img{ width:100%; height:100%; object-fit:cover; }
+  .p1{ top:5%; left:2.5%; transform:rotate(-9deg); }
+  .p2{ top:58%; left:3%; transform:rotate(7deg); }
+  .p3{ top:5%; right:2.5%; transform:rotate(8deg); }
+  .p4{ top:58%; right:3%; transform:rotate(-6deg); }
+  @media (max-width:1100px){ .polaroid{ width:170px; padding:14px 14px 32px; } }
+  @media (max-width:800px){ .polaroid{ width:130px; padding:10px 10px 26px; } .p1,.p3{ top:3%; } .p2,.p4{ top:66%; } }
+  @media (max-width:560px){ .polaroid{ width:100px; padding:8px 8px 20px; } }
+  @media (max-width:420px){ .polaroid{ display:none; } }
+
+  /* ---------- Letter cards ---------- */
+  .letter-card{
+    max-width:480px; width:100%; background:rgba(255,255,255,.05); border:1px solid var(--glass-border);
+    border-radius:18px; padding:30px 28px; backdrop-filter:blur(10px); margin-top:26px; text-align:left;
+  }
+  .letter-card .lc-title{ font-family:'Cormorant Garamond',serif; font-size:15px; letter-spacing:.5px; color:var(--rose); margin-bottom:16px; }
+  .letter-card p{ font-family:'Cormorant Garamond',serif; font-size:17px; line-height:1.85; color:var(--text-light); margin-bottom:12px; }
+  .letter-card p:last-child{ margin-bottom:0; }
+
+  .signoff{ margin-top:18px; font-family:'Playfair Display',serif; font-style:italic; color:var(--rose); font-size:18px; }
+
+  footer.credit{ position:fixed; bottom:10px; left:0; right:0; text-align:center; font-size:10px; color:var(--text-faint); letter-spacing:1px; z-index:3; }
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div id="hearts"></div>
+
+<div class="stage">
+
+  <!-- ===== 1. Countdown ===== -->
+  <section class="scene active" id="scene-countdown">
+  <div class="scene-inner">
+    <div class="eyebrow"><span class="dia">✦</span><span id="cdEyebrow"></span><span class="dia">✦</span></div>
+    <h1 class="italic" id="cdTitle"></h1>
+    <p class="desc" id="cdSubtitle"></p>
+    <div class="cd-wrap">
+      <div class="cd-box"><div class="num" id="cd-days">00</div><div class="label">Ngày</div></div>
+      <div class="cd-box"><div class="num" id="cd-hours">00</div><div class="label">Giờ</div></div>
+      <div class="cd-box"><div class="num" id="cd-mins">00</div><div class="label">Phút</div></div>
+      <div class="cd-box"><div class="num" id="cd-secs">00</div><div class="label">Giây</div></div>
+    </div>
+    <div class="cd-hint" id="cdHint"></div>
+    <button class="pill-btn" id="cdBtn" disabled onclick="goTo('gift')">Mở khi đến giờ</button>
+  </div>
+</section>
+
+  <!-- ===== 2. Gift ===== -->
+  <section class="scene" id="scene-gift">
+  <div class="scene-inner">
+    <div class="eyebrow"><span class="dia">✦</span><span id="giftEyebrow"></span><span class="dia">✦</span></div>
+    <svg class="gift-icon" id="giftIcon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <rect x="30" y="90" width="140" height="90" rx="8" fill="#3B1E63" stroke="#F0DDB0" stroke-width="1.5"/>
+      <rect x="30" y="90" width="140" height="24" fill="#241243"/>
+      <rect x="92" y="90" width="16" height="90" fill="#F0DDB0"/>
+      <path d="M100 90 C 60 40, 30 40, 40 20 C 55 5, 90 40, 100 90 Z" fill="#E8A0C4"/>
+      <path d="M100 90 C 140 40, 170 40, 160 20 C 145 5, 110 40, 100 90 Z" fill="#E8A0C4"/>
+      <circle cx="100" cy="88" r="14" fill="#F0DDB0"/>
+    </svg>
+    <p class="desc" id="giftHint" style="margin-top:26px;"></p>
+  </div>
+</section>
+
+  <!-- ===== 3. Hero / title + polaroids ===== -->
+  <section class="scene" id="scene-hero">
+  <div class="scene-inner">
+    <div class="polaroid p1"><div class="ph" id="ph1"></div></div>
+    <div class="polaroid p2"><div class="ph" id="ph2"></div></div>
+    <div class="polaroid p3"><div class="ph" id="ph3"></div></div>
+    <div class="polaroid p4"><div class="ph" id="ph4"></div></div>
+    <div class="eyebrow"><span class="dia">✦</span><span id="heroEyebrow"></span><span class="dia">✦</span></div>
+    <h1 class="italic" id="heroTitle"></h1>
+    <p class="desc" id="heroSubtitle"></p>
+    <button class="pill-btn solid" onclick="goTo('letter1')" id="heroCta"></button>
+  </div>
+</section>
+
+  <!-- ===== 4. Letter 1 ===== -->
+  <section class="scene" id="scene-letter1">
+  <div class="scene-inner">
+    <h1 class="italic" id="l1Header"></h1>
+    <div class="letter-card">
+      <div class="lc-title" id="l1CardTitle"></div>
+      <div id="l1Body"></div>
+      <div class="signoff" id="l1Signoff"></div>
+    </div>
+    <button class="pill-btn" onclick="goTo('letter2')" id="l1Btn"></button>
+  </div>
+</section>
+
+  <!-- ===== 5. Letter 2 / wishes ===== -->
+  <section class="scene" id="scene-letter2">
+  <div class="scene-inner">
+    <h1 class="italic" id="l2Header"></h1>
+    <div class="letter-card" style="text-align:center;">
+      <div class="lc-title" style="text-align:center;" id="l2CardTitle"></div>
+      <div id="l2Body"></div>
+      <div class="signoff" id="l2Signoff"></div>
+    </div>
+    <button class="pill-btn" onclick="goTo('final')" id="l2Btn"></button>
+  </div>
+</section>
+
+  <!-- ===== 6. Final ===== -->
+  <section class="scene" id="scene-final">
+  <div class="scene-inner">
+    <h1 class="italic" id="finalTitle"></h1>
+    <p class="desc" id="finalDesc"></p>
+    <div class="signoff" id="finalSignoff"></div>
+    <button class="pill-btn" onclick="goTo('hero')" id="finalBtn"></button>
+  </div>
+</section>
+
+</div>
+
+<footer class="credit" id="footerCredit"></footer>
+
+<script>
+/* ==========================================================================
+   ⚙️  CHỈNH SỬA NỘI DUNG TẠI ĐÂY — chỉ cần thay chữ trong dấu ngoặc kép " "
+   - Ngày countdown: "YYYY-MM-DDTHH:MM:SS"
+   - Ảnh polaroid: dán link ảnh vào "image" (4 ảnh, để trống "" nếu chưa có)
+   - Thư: mỗi câu trong "paragraphs" là 1 đoạn văn
+   ========================================================================== */
+const CONFIG = {
+  countdown: {
+    eyebrow: "Đếm ngược thời gian",
+    title: "Ngày Đặc Biệt Của Em Sắp Đến",
+    subtitle: "Có một điều gì đó thật đẹp đang chờ em phía trước...",
+    targetDate: "2026-07-11T00:00:00",
+    hintLocked: "Đợi đến đúng thời khắc 💛",
+    hintUnlocked: "Đã đến giờ rồi, bấm để mở nhé",
+    btnLocked: "Chưa đến giờ",
+    btnUnlocked: "Mở ngay →"
+  },
+  gift: {
+    eyebrow: "Có thứ dành cho em",
+    hint: "Chạm vào hộp quà để mở nhé ✦"
+  },
+  hero: {
+    images: ["anh1.jpg", "anh2.jpg", "anh3.jpg", "anh4.jpg"],
+    eyebrow: "Một lá thư dành cho em",
+    title: "Ngày Đặc Biệt Của Em",
+    subtitle: "Được tạo nên bằng tất cả yêu thương, chỉ dành riêng cho em.",
+    ctaText: "Đọc thư của anh"
+  },
+  letter1: {
+    header: "Happy Birthday",
+    cardTitle: "CHÚC MỪNG SINH NHẬT YÊU DẤU 🤍",
+    paragraphs: [
+      "Anh đã nghĩ rất nhiều về việc sẽ nói gì với em trong ngày đặc biệt này. Có lẽ những món quà rồi sẽ cũ đi theo thời gian, những bông hoa rồi cũng sẽ tàn, nhưng anh mong những lời này của anh sẽ luôn ở lại trong em, để mỗi khi đọc lại, em sẽ biết rằng đã có một người yêu em bằng tất cả sự chân thành ấy.",
+      "Cảm ơn em vì đã xuất hiện trong cuộc đời anh. Cảm ơn em vì đã đến vào đúng lúc anh cần một người để sẻ chia, để lắng nghe, để cùng nhau cười thật nhiều và cũng cùng nhau vượt qua những ngày không mấy dễ dàng. Em đã khiến cuộc sống của anh trở nên ý nghĩa hơn theo một cách rất nhẹ nhàng, rất bình yên. Chỉ cần biết hôm nay em vẫn ở đó, vẫn mỉm cười, anh đã cảm thấy mình may mắn hơn rất nhiều người.",
+      "Có những lúc anh có thể không phải là người hoàn hảo. Nhưng cảm ơn em vì đã luôn bao dung, luôn cho anh cơ hội để trưởng thành hơn mỗi ngày. Chính em đã dạy anh cách yêu một người không chỉ bằng lời nói, mà bằng sự quan tâm, sự kiên nhẫn và trách nhiệm.",
+      "Hôm nay em bước sang một tuổi mới. Anh không chỉ chúc em có thật nhiều quà, thật nhiều lời chúc hay một ngày sinh nhật thật rực rỡ. Điều anh mong nhất là em sẽ luôn khỏe mạnh, luôn bình an và luôn giữ được nụ cười mà anh yêu nhất. Mong những điều không vui sẽ ở lại phía sau, còn phía trước sẽ là những ngày tháng đầy hy vọng, những cơ hội mới và những giấc mơ em luôn ấp ủ.",
+      "Anh không biết tương lai sẽ có những điều gì chờ đợi chúng ta. Cuộc sống chắc chắn sẽ có lúc hạnh phúc, cũng sẽ có lúc mệt mỏi và khó khăn. Nhưng chỉ cần em vẫn còn tin tưởng ở anh, thì anh sẽ luôn cố gắng để trở thành một người đủ tốt, đủ trưởng thành và đủ vững vàng để cùng em đi qua tất cả. Anh không hứa sẽ không bao giờ làm em buồn, nhưng anh hứa sẽ không bao giờ bỏ mặc em phải đối diện với mọi chuyện một mình.",
+      "Có người từng nói, yêu một ai đó là mong người ấy luôn hạnh phúc, dù hạnh phúc ấy có khi không liên quan đến mình. Nhưng anh ích kỷ hơn một chút. Anh mong hạnh phúc của em sẽ luôn có anh ở bên. Mong rằng những sinh nhật sau này, anh sẽ có thể ở cạnh bên em, là người cùng em thổi nến, cắt bánh, chụp những bức ảnh kỷ niệm và già đi cùng em vẫn sẽ là anh.",
+      "Cảm ơn em vì đã chọn anh giữa biết bao người ngoài kia. Anh sẽ luôn trân trọng điều đó, trân trọng từng khoảnh khắc chúng ta có với nhau. Dù sau này cuộc sống có bận rộn đến đâu, anh vẫn mong chúng ta sẽ luôn dành cho nhau sự yêu thương như những ngày đầu tiên."
+    ],
+    signoff: "Sinh nhật vui vẻ nhé, yêu dấu của anh.",
+    btnText: "Xem thêm →"
+  },
+  letter2: {
+    header: "Birthday Wishes",
+    cardTitle: "Lời chúc dành cho em ♥",
+    paragraphs: [
+      "Chúc em thêm một tuổi mới với thật nhiều sức khỏe, thật nhiều niềm vui, thật nhiều may mắn và thật nhiều hạnh phúc. Mong mọi điều tốt đẹp nhất sẽ đến với em. Và nếu có một điều ước dành cho riêng anh, thì anh chỉ mong được ở bên em thật lâu, để mỗi năm đều có thể nói với em rằng.",
+      "Chúc mừng sinh nhật, tình yêu của anh. Cảm ơn em vì đã đến, đã ở lại và đã khiến cuộc đời anh trở nên đẹp hơn rất nhiều. Anh yêu em, hôm nay, ngày mai và cả những năm tháng sau này ♥"
+    ],
+    signoff: "Yêu em nhiều 🤍",
+    btnText: "Còn một điều nữa ✦"
+  },
+  final: {
+    title: "Happy Birthday",
+    desc: "Cảm ơn vì đã là một phần cuộc đời anh. Mong món quà nhỏ này khiến ngày đặc biệt của em thêm trọn vẹn.",
+    signoff: "Mãi mãi là yêu em. — Duy Đạt",
+    btnText: "↺ Xem lại từ đầu"
+  },
+  footer: "Made with ♥ for Nguyệt Ánh — by Duy Đạt"
+};
+/* ========================== HẾT PHẦN CHỈNH SỬA ========================== */
+
+
+function render(){
+  const c = CONFIG;
+
+  document.getElementById('cdEyebrow').textContent = c.countdown.eyebrow;
+  document.getElementById('cdTitle').textContent = c.countdown.title;
+  document.getElementById('cdSubtitle').textContent = c.countdown.subtitle;
+
+  document.getElementById('giftEyebrow').textContent = c.gift.eyebrow;
+  document.getElementById('giftHint').textContent = c.gift.hint;
+
+  ['ph1','ph2','ph3','ph4'].forEach((id,i)=>{
+    const img = c.hero.images[i];
+    document.getElementById(id).innerHTML = img ? `<img src="${img}">` : '';
+  });
+  document.getElementById('heroEyebrow').textContent = c.hero.eyebrow;
+  document.getElementById('heroTitle').textContent = c.hero.title;
+  document.getElementById('heroSubtitle').textContent = c.hero.subtitle;
+  document.getElementById('heroCta').textContent = c.hero.ctaText;
+
+  document.getElementById('l1Header').textContent = c.letter1.header;
+  document.getElementById('l1CardTitle').textContent = c.letter1.cardTitle;
+  document.getElementById('l1Body').innerHTML = c.letter1.paragraphs.map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('l1Signoff').textContent = c.letter1.signoff;
+  document.getElementById('l1Btn').textContent = c.letter1.btnText;
+
+  document.getElementById('l2Header').textContent = c.letter2.header;
+  document.getElementById('l2CardTitle').textContent = c.letter2.cardTitle;
+  document.getElementById('l2Body').innerHTML = c.letter2.paragraphs.map(p=>`<p>${p}</p>`).join('');
+  document.getElementById('l2Signoff').textContent = c.letter2.signoff;
+  document.getElementById('l2Btn').textContent = c.letter2.btnText;
+
+  document.getElementById('finalTitle').textContent = c.final.title;
+  document.getElementById('finalDesc').textContent = c.final.desc;
+  document.getElementById('finalSignoff').textContent = c.final.signoff;
+  document.getElementById('finalBtn').textContent = c.final.btnText;
+
+  document.getElementById('footerCredit').textContent = c.footer;
+}
+render();
+
+// ---------- Scene navigation ----------
+function goTo(name){
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.getElementById('scene-' + name).classList.add('active');
+}
+
+// ---------- Gift click ----------
+const giftIcon = document.getElementById('giftIcon');
+let giftOpened = false;
+giftIcon.addEventListener('click', () => {
+  if(giftOpened) return;
+  giftOpened = true;
+  giftIcon.classList.add('opened');
+  setTimeout(()=> goTo('hero'), 650);
+});
+
+// ---------- Countdown ----------
+const targetDate = new Date(CONFIG.countdown.targetDate).getTime();
+const cdBtn = document.getElementById('cdBtn');
+const cdHint = document.getElementById('cdHint');
+let forceUnlock = false;
+
+// Phím tắt bí mật để test trước ngày thật: Ctrl + Shift + D
+document.addEventListener('keydown', (e) => {
+  if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'd'){
+    forceUnlock = true;
+    updateCountdown();
+    cdHint.textContent = "Chế độ xem thử đã bật ✨";
+  }
+});
+
+function updateCountdown(){
+  const now = new Date().getTime();
+  const diff = forceUnlock ? 0 : (targetDate - now);
+  const ids = ['cd-days','cd-hours','cd-mins','cd-secs'];
+  if(diff <= 0){
+    ids.forEach(id => document.getElementById(id).textContent = '00');
+    cdBtn.disabled = false;
+    cdBtn.textContent = CONFIG.countdown.btnUnlocked;
+    cdHint.textContent = CONFIG.countdown.hintUnlocked;
+    return;
+  }
+  const d = Math.floor(diff/(1000*60*60*24));
+  const h = Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+  const m = Math.floor((diff%(1000*60*60))/(1000*60));
+  const s = Math.floor((diff%(1000*60))/1000);
+  document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-mins').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-secs').textContent = String(s).padStart(2,'0');
+  cdBtn.disabled = true;
+  cdBtn.textContent = CONFIG.countdown.btnLocked;
+  cdHint.textContent = CONFIG.countdown.hintLocked;
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ---------- Starfield ----------
+const canvas = document.getElementById('stars');
+const ctx = canvas.getContext('2d');
+let stars = [];
+function initStars(){
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const count = Math.floor((canvas.width*canvas.height)/9000);
+  stars = Array.from({length:count}, () => ({
+    x: Math.random()*canvas.width, y: Math.random()*canvas.height,
+    r: Math.random()*1.3 + .3, tw: Math.random()*Math.PI*2, speed: .01 + Math.random()*.02
+  }));
+}
+function drawStars(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  stars.forEach(s=>{
+    s.tw += s.speed;
+    const alpha = .35 + Math.sin(s.tw)*.35;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(246,238,255,${Math.max(0,alpha)})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+initStars(); drawStars();
+window.addEventListener('resize', initStars);
+
+// ---------- Floating hearts ----------
+const heartsWrap = document.getElementById('hearts');
+function spawnHeart(){
+  const h = document.createElement('span');
+  h.textContent = '♥';
+  h.style.left = Math.random()*100 + '%';
+  h.style.fontSize = (10 + Math.random()*14) + 'px';
+  h.style.setProperty('--dx', (Math.random()*60-30) + 'px');
+  h.style.animationDuration = (10 + Math.random()*8) + 's';
+  heartsWrap.appendChild(h);
+  setTimeout(()=> h.remove(), 19000);
+}
+setInterval(spawnHeart, 1400);
+for(let i=0;i<5;i++) setTimeout(spawnHeart, i*400);
+</script>
+
+</body>
+</html>
